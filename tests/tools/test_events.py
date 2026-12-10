@@ -28,7 +28,7 @@ def test_event_tool_forwards_callers_key(monkeypatch, event_case):
     )
     result = asyncio.run(
         getattr(events, event_case["operation"])(
-            request, SimpleNamespace(headers={"x-luma-api-key": "caller-key"})
+            request, SimpleNamespace(headers={"x-api-key": "caller-key"})
         )
     )
     assert result.model_dump(mode="json", exclude_unset=True) == event_case["response"]
@@ -37,5 +37,5 @@ def test_event_tool_forwards_callers_key(monkeypatch, event_case):
 
 def test_no_environment_key_fallback(monkeypatch):
     monkeypatch.setenv("LUMA_API_KEY", "environment-key")
-    with pytest.raises(ToolError, match="Missing X-Luma-API-Key"):
+    with pytest.raises(ToolError, match="Missing X-API-Key"):
         context.api_key(SimpleNamespace(headers={}))

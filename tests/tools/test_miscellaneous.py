@@ -37,7 +37,7 @@ async def call_miscellaneous_tool(case, key="caller-key"):
             headers={
                 "Accept": "application/json, text/event-stream",
                 "MCP-Protocol-Version": "2025-03-26",
-                **({"X-Luma-API-Key": key} if key else {}),
+                **({"X-API-Key": key} if key else {}),
             },
         ) as http:
             response = await http.post(
@@ -90,7 +90,7 @@ def test_missing_miscellaneous_key_never_opens_upstream_client(monkeypatch):
         call_miscellaneous_tool({"operation": "get_self", "request": {}}, key=None)
     )
     assert result["isError"] is True
-    assert "Missing X-Luma-API-Key" in result["content"][0]["text"]
+    assert "Missing X-API-Key" in result["content"][0]["text"]
 
 
 def test_upload_url_creation_is_not_replayed(monkeypatch):

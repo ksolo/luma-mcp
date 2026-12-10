@@ -67,7 +67,7 @@ async def request_from_host(hostname, origin=None):
 async def rpc(http, method, params=None, key=None):
     response = await http.post(
         "/mcp",
-        headers={"X-Luma-API-Key": key} if key else {},
+        headers={"X-API-Key": key} if key else {},
         json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params or {}},
     )
     assert response.status_code == 200, response.text

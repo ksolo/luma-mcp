@@ -80,5 +80,5 @@ async def traced_http_request(provider):
     async with httpx.AsyncClient(transport=httpx.ASGITransport(instrumented)) as http:
         await http.get(
             "http://localhost:8000/mcp?secret=private-key",
-            headers={"X-Luma-API-Key": "private-key"},
+            headers={"X-API-Key": "private-key"},
         )

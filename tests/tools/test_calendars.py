@@ -37,7 +37,7 @@ async def call_calendar_tool(case, key="caller-key"):
             headers={
                 "Accept": "application/json, text/event-stream",
                 "MCP-Protocol-Version": "2025-03-26",
-                **({"X-Luma-API-Key": key} if key else {}),
+                **({"X-API-Key": key} if key else {}),
             },
         ) as http:
             response = await http.post(
@@ -90,4 +90,4 @@ def test_missing_calendar_key_never_opens_upstream_client(monkeypatch):
         call_calendar_tool({"operation": "get_calendar", "request": {}}, key=None)
     )
     assert result["isError"] is True
-    assert "Missing X-Luma-API-Key" in result["content"][0]["text"]
+    assert "Missing X-API-Key" in result["content"][0]["text"]

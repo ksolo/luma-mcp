@@ -22,9 +22,9 @@ tracer = trace.get_tracer(__name__)
 
 
 def api_key(ctx: Context) -> SecretStr:
-    key = (ctx.headers or {}).get("x-luma-api-key", "").strip()
+    key = (ctx.headers or {}).get("x-api-key", "").strip()
     if not key:
-        raise ToolError("Missing X-Luma-API-Key request header.")
+        raise ToolError("Missing X-API-Key request header.")
     return SecretStr(key)
 
 

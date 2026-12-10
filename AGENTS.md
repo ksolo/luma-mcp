@@ -34,7 +34,7 @@ Keep MCP concerns out of the client and HTTP concerns out of tools and models.
 
 # Credentials
 
-The HTTP service accepts the caller's Luma key in `X-Luma-API-Key` on every tool
+The HTTP service accepts the caller's Luma key in `X-API-Key` on every tool
 request. Keep credentials request-scoped; never store them globally, fall back to
 an environment key, or expose them as tool arguments. Never commit or log API keys.
 The MCP endpoint has no service authentication initially; that can be added at

@@ -41,7 +41,7 @@ Presigned URL credentials are excluded from telemetry.
   page. Organization keys grant access across its calendars, as described in
   [Luma's API guide](https://help.luma.com/p/luma-api).
 
-The HTTP integration accepts the caller's key through the `X-Luma-API-Key`
+The HTTP integration accepts the caller's key through the `X-API-Key`
 header on each request. Keep keys out of source control and tool arguments.
 Keys are used only for the current request. The service has no separate login.
 
@@ -74,7 +74,7 @@ On Render, set `HOST=0.0.0.0`. The service uses Render's automatically supplied
 MCP transport security, while retaining localhost access for development.
 
 In another terminal, run `just inspector` (requires Node.js and `npx`). In the Inspector,
-select Streamable HTTP, enter the URL above, and add `X-Luma-API-Key` as a custom header.
+select Streamable HTTP, enter the URL above, and add `X-API-Key` as a custom header.
 Tool arguments never include the key.
 
 Read operations retry transient failures up to three attempts within a five-second

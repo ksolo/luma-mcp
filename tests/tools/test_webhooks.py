@@ -37,7 +37,7 @@ async def call_webhook_tool(case, key="caller-key"):
             headers={
                 "Accept": "application/json, text/event-stream",
                 "MCP-Protocol-Version": "2025-03-26",
-                **({"X-Luma-API-Key": key} if key else {}),
+                **({"X-API-Key": key} if key else {}),
             },
         ) as http:
             response = await http.post(
@@ -94,7 +94,7 @@ def test_missing_webhook_key_never_opens_upstream_client(monkeypatch):
         )
     )
     assert result["isError"] is True
-    assert "Missing X-Luma-API-Key" in result["content"][0]["text"]
+    assert "Missing X-API-Key" in result["content"][0]["text"]
 
 
 @pytest.mark.parametrize(
