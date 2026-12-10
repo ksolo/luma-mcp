@@ -69,6 +69,10 @@ just serve
 This starts Streamable HTTP at `http://127.0.0.1:8000/mcp`.
 `just serve-http` is an alias. Set `HOST` and `PORT` to override the listen address.
 
+On Render, set `HOST=0.0.0.0`. The service uses Render's automatically supplied
+`RENDER_EXTERNAL_HOSTNAME` to allow its public hostname and HTTPS origin through
+MCP transport security, while retaining localhost access for development.
+
 In another terminal, run `just inspector` (requires Node.js and `npx`). In the Inspector,
 select Streamable HTTP, enter the URL above, and add `X-Luma-API-Key` as a custom header.
 Tool arguments never include the key.

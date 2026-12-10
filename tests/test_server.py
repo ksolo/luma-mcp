@@ -26,6 +26,44 @@ EMPTY_REQUEST_TOOLS = [
 ]
 
 
+@pytest.mark.parametrize(
+    "hostname,origin,status",
+    [
+        ("luma-mcp-91nx.onrender.com", None, 200),
+        ("luma-mcp-91nx.onrender.com", "https://luma-mcp-91nx.onrender.com", 200),
+        ("luma-mcp-91nx.onrender.com", "https://untrusted.example", 403),
+        ("untrusted.example", None, 421),
+        ("localhost:8000", "http://localhost:6274", 200),
+    ],
+)
+def test_render_transport_security(monkeypatch, hostname, origin, status):
+    monkeypatch.setenv("RENDER_EXTERNAL_HOSTNAME", "luma-mcp-91nx.onrender.com")
+    response = asyncio.run(request_from_host(hostname, origin))
+    assert response.status_code == status
+    if status == 200:
+        assert "tools" in response.json()["result"]
+
+
+def test_public_host_requires_configuration(monkeypatch):
+    monkeypatch.delenv("RENDER_EXTERNAL_HOSTNAME", raising=False)
+    response = asyncio.run(request_from_host("luma-mcp-91nx.onrender.com"))
+    assert response.status_code == 421
+
+
+async def request_from_host(hostname, origin=None):
+    app = create_app()
+    headers = {**HEADERS, **({"Origin": origin} if origin else {})}
+    async with app.router.lifespan_context(app):
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app),
+            base_url=f"https://{hostname}",
+            headers=headers,
+        ) as http:
+            return await http.post(
+                "/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+            )
+
+
 async def rpc(http, method, params=None, key=None):
     response = await http.post(
         "/mcp",

@@ -4,6 +4,7 @@ import os
 
 import uvicorn
 from mcp.server.mcpserver import MCPServer
+from mcp.server.transport_security import TransportSecuritySettings
 from opentelemetry.instrumentation.asgi import OpenTelemetryMiddleware
 
 from luma_mcp.telemetry import configure, redact_request_url
@@ -23,8 +24,21 @@ register_organizations(mcp)
 register_miscellaneous(mcp)
 
 
+def transport_security() -> TransportSecuritySettings:
+    hosts = ["127.0.0.1:*", "localhost:*", "[::1]:*"]
+    origins = ["http://127.0.0.1:*", "http://localhost:*", "http://[::1]:*"]
+    if hostname := os.getenv("RENDER_EXTERNAL_HOSTNAME"):
+        hosts.append(hostname)
+        origins.append(f"https://{hostname}")
+    return TransportSecuritySettings(allowed_hosts=hosts, allowed_origins=origins)
+
+
 def create_app():
-    app = mcp.streamable_http_app(stateless_http=True, json_response=True)
+    app = mcp.streamable_http_app(
+        stateless_http=True,
+        json_response=True,
+        transport_security=transport_security(),
+    )
     app.add_middleware(
         OpenTelemetryMiddleware,
         http_capture_headers_sanitize_fields=[".*"],
