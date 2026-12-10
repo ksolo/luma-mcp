@@ -2,8 +2,11 @@
 
 import asyncio
 import json
+from pathlib import Path
 
 import httpx
+import pytest
+from jsonschema import Draft202012Validator
 
 from luma_mcp.server import create_app
 from luma_mcp.tools import context
@@ -12,6 +15,15 @@ HEADERS = {
     "Accept": "application/json, text/event-stream",
     "MCP-Protocol-Version": "2025-03-26",
 }
+
+EMPTY_REQUEST_TOOLS = [
+    ("calendars", "get_calendar"),
+    ("calendars", "list_contact_tags"),
+    ("calendars", "list_event_tags"),
+    ("calendars", "list_calendar_admins"),
+    ("organizations", "list_organization_admins"),
+    ("miscellaneous", "get_self"),
+]
 
 
 async def rpc(http, method, params=None, key=None):
@@ -100,3 +112,54 @@ async def call_concurrently():
             assert all(not result["result"].get("isError") for result in results)
             missing = await rpc(http, "tools/call", params)
             assert missing["result"]["isError"] is True
+
+
+@pytest.mark.parametrize("domain,name", EMPTY_REQUEST_TOOLS)
+@pytest.mark.parametrize(
+    "arguments", [None, {"request": {}}], ids=["omitted", "explicit-empty"]
+)
+def test_empty_request_tools_execute_without_form_fields(
+    monkeypatch, domain, name, arguments
+):
+    cases = json.loads(
+        (Path(__file__).parent / "fixtures" / f"{domain}.json").read_text()
+    )
+    case = next(case for case in cases if case["operation"] == name)
+    seen = []
+
+    def respond(request):
+        seen.append(request)
+        return httpx.Response(200, json=case["response"])
+
+    monkeypatch.setattr(
+        context,
+        "http_client",
+        lambda: httpx.AsyncClient(transport=httpx.MockTransport(respond)),
+    )
+    result = asyncio.run(call_empty_request_tool(name, arguments))
+    assert not result.get("isError"), result
+    assert result["structuredContent"] == case["response"]
+    assert len(seen) == 1 and seen[0].url.path == case["path"]
+    assert not seen[0].url.params and not seen[0].content
+    assert seen[0].headers["x-luma-api-key"] == "synthetic-key"
+
+
+async def call_empty_request_tool(name, arguments):
+    app = create_app()
+    async with app.router.lifespan_context(app):
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app),
+            base_url="http://localhost:8000",
+            headers=HEADERS,
+        ) as http:
+            tools = (await rpc(http, "tools/list"))["result"]["tools"]
+            schema = next(tool["inputSchema"] for tool in tools if tool["name"] == name)
+            assert "request" not in schema.get("required", [])
+            Draft202012Validator(schema).validate({})
+            params = {
+                "name": name,
+                **({"arguments": arguments} if arguments is not None else {}),
+            }
+            return (await rpc(http, "tools/call", params, key="synthetic-key"))[
+                "result"
+            ]

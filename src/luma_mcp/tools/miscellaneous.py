@@ -1,14 +1,20 @@
 """MCP tools for Luma identity, entity lookup, places, and images."""
 
+from typing import Annotated
+
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.types import ToolAnnotations
+from pydantic import Field
 
 from luma_mcp.models import miscellaneous as models
 from luma_mcp.tools.context import miscellaneous_client
 
 
 async def get_self(
-    request: models.GetSelfRequest, ctx: Context
+    ctx: Context,
+    request: Annotated[
+        models.GetSelfRequest, Field(default_factory=models.GetSelfRequest)
+    ],
 ) -> models.GetSelfResponse:
     "Return the Luma user authenticated by the caller's API key."
     async with miscellaneous_client(ctx) as client:

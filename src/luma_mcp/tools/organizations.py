@@ -1,14 +1,21 @@
 """MCP tools for Luma organizations using the caller's API key."""
 
+from typing import Annotated
+
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.types import ToolAnnotations
+from pydantic import Field
 
 from luma_mcp.models import organizations as models
 from luma_mcp.tools.context import organization_client
 
 
 async def list_organization_admins(
-    request: models.ListOrganizationAdminsRequest, ctx: Context
+    ctx: Context,
+    request: Annotated[
+        models.ListOrganizationAdminsRequest,
+        Field(default_factory=models.ListOrganizationAdminsRequest),
+    ],
 ) -> models.ListOrganizationAdminsResponse:
     "List all admins for the organization."
     async with organization_client(ctx) as client:

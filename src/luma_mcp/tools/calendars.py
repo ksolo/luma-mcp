@@ -1,14 +1,20 @@
 """MCP tools for Luma calendars using caller-supplied HTTP credentials."""
 
+from typing import Annotated
+
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.types import ToolAnnotations
+from pydantic import Field
 
 from luma_mcp.models import calendars as models
 from luma_mcp.tools.context import calendar_client
 
 
 async def get_calendar(
-    request: models.GetCalendarRequest, ctx: Context
+    ctx: Context,
+    request: Annotated[
+        models.GetCalendarRequest, Field(default_factory=models.GetCalendarRequest)
+    ],
 ) -> models.GetCalendarResponse:
     "Get information about the calendar."
     async with calendar_client(ctx) as client:
@@ -24,7 +30,11 @@ async def list_events(
 
 
 async def list_contact_tags(
-    request: models.ListContactTagsRequest, ctx: Context
+    ctx: Context,
+    request: Annotated[
+        models.ListContactTagsRequest,
+        Field(default_factory=models.ListContactTagsRequest),
+    ],
 ) -> models.ListContactTagsResponse:
     "List Contact Tags"
     async with calendar_client(ctx) as client:
@@ -32,7 +42,10 @@ async def list_contact_tags(
 
 
 async def list_event_tags(
-    request: models.ListEventTagsRequest, ctx: Context
+    ctx: Context,
+    request: Annotated[
+        models.ListEventTagsRequest, Field(default_factory=models.ListEventTagsRequest)
+    ],
 ) -> models.ListEventTagsResponse:
     "List Event Tags"
     async with calendar_client(ctx) as client:
@@ -40,7 +53,11 @@ async def list_event_tags(
 
 
 async def list_calendar_admins(
-    request: models.ListCalendarAdminsRequest, ctx: Context
+    ctx: Context,
+    request: Annotated[
+        models.ListCalendarAdminsRequest,
+        Field(default_factory=models.ListCalendarAdminsRequest),
+    ],
 ) -> models.ListCalendarAdminsResponse:
     "List all admins for the calendar."
     async with calendar_client(ctx) as client:
